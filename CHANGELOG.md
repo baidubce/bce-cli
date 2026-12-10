@@ -1,3 +1,6 @@
+2026-12-10 Version: v0.1.153
+- BCE-JC-33120 generate sdk code by openapi-generator
+
 2026-12-07 Version: v0.1.152
 - BCE-JC-33120 generate sdk code by openapi-generator
 
