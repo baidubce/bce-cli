@@ -1,3 +1,6 @@
+2026-12-11 Version: v0.1.155
+- BCE-JC-33120 generate sdk code by openapi-generator
+
 2026-12-10 Version: v0.1.154
 - BLS SDK版本更新
 
