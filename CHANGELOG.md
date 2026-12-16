@@ -1,3 +1,6 @@
+2026-12-16 Version: v0.1.157
+- MONGODB新增实例备份等管理接口
+
 2026-12-16 Version: v0.1.156
 - BCE-JC-33120 generate sdk code by openapi-generator
 
