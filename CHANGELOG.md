@@ -1,3 +1,6 @@
+2026-12-22 Version: v0.1.161
+- 新增RABBITMQ集群管理相关接口
+
 2026-12-20 Version: v0.1.160
 - 新增RABBITMQ集群管理接口
 
