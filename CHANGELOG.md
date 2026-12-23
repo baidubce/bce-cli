@@ -1,3 +1,6 @@
+2026-12-23 Version: v0.1.167
+- RABBITMQ SDK版本更新
+
 2026-12-23 Version: v0.1.166
 - 新增WAF实例列表查询接口
 
