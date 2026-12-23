@@ -1,3 +1,6 @@
+2026-12-23 Version: v0.1.168
+- 新增KMS密钥与凭据管理接口
+
 2026-12-23 Version: v0.1.167
 - RABBITMQ SDK版本更新
 
