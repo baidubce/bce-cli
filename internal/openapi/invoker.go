@@ -114,6 +114,13 @@ func containsScheme(schemes []string, s string) bool {
 	return false
 }
 
+// endpointWithScheme prefixes the resolved scheme explicitly. The BCE SDK
+// treats endpoints without a "://" prefix as http, so relying on its default
+// would silently downgrade https requests.
+func endpointWithScheme(scheme, endpoint string) string {
+	return scheme + "://" + endpoint
+}
+
 func resolveEndpoint(p *config.Profile, ov *config.FlagOverrides, product *meta.Product, subCategoryName string) (string, error) {
 	if ov.Endpoint != "" {
 		return ov.Endpoint, nil
@@ -238,12 +245,11 @@ func (inv *Invoker) Call() (map[string]interface{}, error) {
 		return nil, err
 	}
 
-	// BCE SDK treats endpoints without a scheme as HTTPS by default.
-	// Prefix with "http://" explicitly when HTTP is required.
-	sdkEndpoint := inv.endpoint
-	if inv.scheme == "http" {
-		sdkEndpoint = "http://" + inv.endpoint
-	}
+	// The BCE SDK defaults to http for endpoints without an explicit scheme
+	// (bce-sdk-go http.Request.SetEndpoint falls back to "http" and bce
+	// DEFAULT_PROTOCOL is "http"), so always prefix the scheme explicitly;
+	// otherwise an https request silently degrades to http on the wire.
+	sdkEndpoint := endpointWithScheme(inv.scheme, inv.endpoint)
 
 	timeoutMs := inv.timeout * 1000
 	if timeoutMs <= 0 {
