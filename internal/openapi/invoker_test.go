@@ -8,6 +8,50 @@ import (
 	"github.com/baidubce/bce-cli/internal/meta"
 )
 
+func TestResolveScheme(t *testing.T) {
+	cases := []struct {
+		name     string
+		protocol string
+		override string
+		want     string
+		wantErr  bool
+	}{
+		{"https supported, no override defaults https", "HTTP|HTTPS", "", "https", false},
+		{"https supported, https override", "HTTP|HTTPS", "https", "https", false},
+		{"https supported, http override", "HTTP|HTTPS", "http", "http", false},
+		{"http only, no override", "HTTP", "", "http", false},
+		{"http only, http override", "HTTP", "http", "http", false},
+		{"http only, https override rejected", "HTTP", "https", "", true},
+		{"empty protocol, no override defaults https", "", "", "https", false},
+		{"empty protocol, http override", "", "http", "http", false},
+		{"invalid override", "HTTP|HTTPS", "ftp", "", true},
+		{"mixed case and spaces", " http | Https ", "http", "http", false},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got, err := resolveScheme(&meta.Product{Code: "vpc", Protocol: c.protocol}, c.override)
+			if c.wantErr {
+				if err == nil {
+					t.Fatalf("expected error, got scheme %q", got)
+				}
+				return
+			}
+			if err != nil || got != c.want {
+				t.Errorf("got %q, %v; want %q", got, err, c.want)
+			}
+		})
+	}
+}
+
+func TestEndpointWithScheme(t *testing.T) {
+	if got := endpointWithScheme("https", "bcc.bj.baidubce.com"); got != "https://bcc.bj.baidubce.com" {
+		t.Errorf("https: got %q", got)
+	}
+	if got := endpointWithScheme("http", "bcc.bj.baidubce.com"); got != "http://bcc.bj.baidubce.com" {
+		t.Errorf("http: got %q", got)
+	}
+}
+
 func TestResolveEndpointMissingRegion(t *testing.T) {
 	product := &meta.Product{Code: "VPC", Endpoint: map[string]string{
 		"gz": "bcc.gz.baidubce.com",
