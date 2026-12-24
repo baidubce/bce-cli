@@ -50,7 +50,7 @@ func autoPaginate(
 	// inferred from the first response (first array field, alphabetically).
 	resolvedResultKey := pg.ResultKey
 
-	var allItems []interface{}
+	allItems := make([]interface{}, 0)
 	var resumeToken string
 	var lastResult map[string]interface{}
 
