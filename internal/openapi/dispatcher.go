@@ -155,7 +155,7 @@ func runAction(cmd *cobra.Command, p *meta.Product, api *meta.Api, args []string
 		}
 	}
 
-	if err := checkShadowedParams(api.Parameters, apiParams, globalFlags); err != nil {
+	if err := checkRequiredParams(api.Parameters, apiParams, globalFlags); err != nil {
 		return err
 	}
 
@@ -443,20 +443,25 @@ func cliParamName(name string) string {
 	return name
 }
 
-// checkShadowedParams catches a required API parameter that collides with a
-// global flag (e.g. "region") being passed as the global flag instead of --biz-<name>.
-func checkShadowedParams(schemaParams []meta.Parameter, apiParams, globals map[string]string) error {
+// checkRequiredParams checks the merged CLI and file inputs. Invoker.Call
+// supplies defaults for parameters omitted from both sources.
+func checkRequiredParams(schemaParams []meta.Parameter, apiParams, globals map[string]string) error {
+	var missing []string
 	for _, p := range schemaParams {
-		if !p.Required || p.Default != nil || !globalFlagSet[p.Name] {
+		if !p.Required || p.Default != nil {
 			continue
 		}
 		if _, ok := apiParams[p.Name]; ok {
 			continue
 		}
-		if _, ok := globals[p.Name]; ok {
-			return fmt.Errorf("missing required parameter --%s: --%s sets the global %s, pass this API's %q parameter as --%s",
-				cliParamName(p.Name), p.Name, p.Name, p.Name, cliParamName(p.Name))
+		flag := "--" + cliParamName(p.Name)
+		if _, ok := globals[p.Name]; ok && globalFlagSet[p.Name] {
+			flag += fmt.Sprintf(" (--%s sets the global %s)", p.Name, p.Name)
 		}
+		missing = append(missing, flag)
+	}
+	if len(missing) > 0 {
+		return fmt.Errorf("required parameters not assigned:\n  %s", strings.Join(missing, "\n  "))
 	}
 	return nil
 }
@@ -847,6 +852,7 @@ func apiPaginator(api *meta.Api) *meta.PaginatorSpec {
 	}
 	return spec
 }
+
 var (
 	resolverMu    sync.RWMutex
 	resolverCache = make(map[string]*meta.Resolver)
