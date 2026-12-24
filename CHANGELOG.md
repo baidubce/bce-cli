@@ -1,3 +1,6 @@
+2026-12-24 Version: v0.1.180
+- EIP
+
 2026-12-24 Version: v0.1.179
 - 修正HTTPS监听器Cookie字段类型
 
