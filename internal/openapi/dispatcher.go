@@ -203,9 +203,13 @@ func runAction(cmd *cobra.Command, p *meta.Product, api *meta.Api, args []string
 		return fmt.Errorf("--total-count requires --pager")
 	}
 
-	var result map[string]interface{}
+	var result any
 	if pg != nil && ov.Pager {
-		result, err = autoPaginate(profile, api, pg, apiParams, ov, product)
+		pages, err := autoPaginate(profile, api, pg, apiParams, ov, product)
+		if err != nil || pages == nil {
+			return err
+		}
+		result = pages
 	} else {
 		inv, err2 := NewInvoker(profile, api, apiParams, ov, product)
 		if err2 != nil {
