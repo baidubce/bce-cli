@@ -1,3 +1,6 @@
+2026-12-25 Version: v0.1.185
+- KMS删除action字段并调整密钥导入字段
+
 2026-12-25 Version: v0.1.184
 - BLB SDK版本更新
 
