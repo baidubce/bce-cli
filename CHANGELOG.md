@@ -1,3 +1,6 @@
+2026-12-25 Version: v0.1.186
+- KMS SDK版本更新
+
 2026-12-25 Version: v0.1.185
 - KMS删除action字段并调整密钥导入字段
 
