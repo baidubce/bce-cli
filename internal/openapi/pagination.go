@@ -1,6 +1,7 @@
 package openapi
 
 import (
+	"fmt"
 	"sort"
 	"strconv"
 
@@ -84,13 +85,17 @@ func autoPaginate(
 		if err != nil {
 			return nil, err
 		}
-		result, err := inv.Call()
+		response, err := inv.Call()
 		if err != nil {
 			return nil, err
 		}
-		if result == nil {
+		if response == nil {
 			// dry-run: caller prints nothing
 			return nil, nil
+		}
+		result, ok := response.(map[string]interface{})
+		if !ok {
+			return nil, fmt.Errorf("--pager requires a JSON object response")
 		}
 		lastResult = result
 
