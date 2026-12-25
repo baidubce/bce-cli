@@ -1,3 +1,6 @@
+2026-12-25 Version: v0.1.182
+- CFW
+
 2026-12-25 Version: v0.1.181
 - KMS SDK版本更新
 
