@@ -1,3 +1,6 @@
+2026-12-25 Version: v0.1.187
+- AIHC
+
 2026-12-25 Version: v0.1.186
 - KMS SDK版本更新
 
