@@ -1,3 +1,6 @@
+2026-12-28 Version: v0.1.189
+- BCM SDK版本更新
+
 2026-12-25 Version: v0.1.188
 - AIHC
 
