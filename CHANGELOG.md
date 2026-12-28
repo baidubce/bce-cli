@@ -1,3 +1,6 @@
+2026-12-28 Version: v0.1.193
+- RDS SDK版本更新
+
 2026-12-28 Version: v0.1.192
 - VPC
 
