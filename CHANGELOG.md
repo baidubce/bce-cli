@@ -1,3 +1,6 @@
+2026-12-28 Version: v0.1.191
+- AIHC SDK版本更新
+
 2026-12-28 Version: v0.1.190
 - remoteRead远程读URL字段迁移至query
 
