@@ -1,3 +1,6 @@
+2026-12-28 Version: v0.1.192
+- VPC
+
 2026-12-28 Version: v0.1.191
 - AIHC SDK版本更新
 
