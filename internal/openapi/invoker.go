@@ -370,6 +370,10 @@ func coerceValue(p meta.Parameter, val string) interface{} {
 		if n, err := strconv.ParseInt(val, 10, 64); err == nil {
 			return n
 		}
+	case "double", "float", "float64":
+		if f, err := strconv.ParseFloat(val, 64); err == nil {
+			return f
+		}
 	case "boolean":
 		return strings.ToLower(val) == "true"
 	case "list", "object":

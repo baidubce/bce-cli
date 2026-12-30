@@ -52,6 +52,32 @@ func TestEndpointWithScheme(t *testing.T) {
 	}
 }
 
+func TestCoerceValue(t *testing.T) {
+	cases := []struct {
+		name string
+		typ  string
+		val  string
+		want interface{}
+	}{
+		{"double", "Double", "1.5", 1.5},
+		{"double negative", "double", "-0.25", -0.25},
+		{"double scientific", "Double", "1e3", 1000.0},
+		{"float", "Float", "3.14", 3.14},
+		{"double invalid stays string", "Double", "abc", "abc"},
+		{"integer", "Integer", "42", int64(42)},
+		{"boolean", "Boolean", "true", true},
+		{"string untouched", "String", "1.5", "1.5"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got := coerceValue(meta.Parameter{Type: c.typ}, c.val)
+			if got != c.want {
+				t.Errorf("got %#v, want %#v", got, c.want)
+			}
+		})
+	}
+}
+
 func TestResolveEndpointMissingRegion(t *testing.T) {
 	product := &meta.Product{Code: "VPC", Endpoint: map[string]string{
 		"gz": "bcc.gz.baidubce.com",

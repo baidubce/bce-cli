@@ -96,3 +96,51 @@ func TestSkeletonAndHelpNames(t *testing.T) {
 		t.Errorf("kv example = %q", got)
 	}
 }
+
+func TestKvTokensToJSON(t *testing.T) {
+	param := &meta.Parameter{Name: "requestConfig", Type: "Object", SubParameters: []meta.Parameter{
+		{Name: "serverSlowRequestThresholdSeconds", Type: "Double"},
+		{Name: "enabled", Type: "Boolean"},
+		{Name: "topoConfig", Type: "Object", SubParameters: []meta.Parameter{
+			{Name: "requestSecondsThreshold", Type: "Double"},
+		}},
+	}}
+	cases := []struct {
+		name   string
+		tokens []string
+		param  *meta.Parameter
+		want   string
+	}{
+		{
+			"double and boolean leaves coerced",
+			[]string{"serverSlowRequestThresholdSeconds=0.5", "enabled=true"},
+			param,
+			`{"enabled":true,"serverSlowRequestThresholdSeconds":0.5}`,
+		},
+		{
+			"nested dotted double coerced",
+			[]string{"topoConfig.requestSecondsThreshold=1.5"},
+			param,
+			`{"topoConfig":{"requestSecondsThreshold":1.5}}`,
+		},
+		{
+			"unresolved leaf stays string",
+			[]string{"unknownField=abc"},
+			param,
+			`{"unknownField":"abc"}`,
+		},
+		{
+			"no schema keeps strings",
+			[]string{"a=1.5"},
+			nil,
+			`{"a":"1.5"}`,
+		},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			if got := kvTokensToJSON(c.tokens, c.param); got != c.want {
+				t.Errorf("got %s, want %s", got, c.want)
+			}
+		})
+	}
+}
