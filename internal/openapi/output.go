@@ -62,8 +62,14 @@ type OutputOptions struct {
 }
 
 // Print applies --query then rows= (if set) and renders the result.
-func Print(data map[string]interface{}, opts OutputOptions) error {
-	var result interface{} = data
+func Print(result any, opts OutputOptions) error {
+	if raw, ok := result.(rawResponse); ok {
+		if opts.Query != "" || opts.Rows != "" || opts.Cols != nil || opts.Format == FormatTable {
+			return fmt.Errorf("--query and table output require a JSON response")
+		}
+		_, err := os.Stdout.Write(raw)
+		return err
+	}
 
 	if opts.Query != "" {
 		filtered, err := jmespath.Search(opts.Query, result)

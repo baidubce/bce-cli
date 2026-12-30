@@ -1,3 +1,93 @@
+2026-12-30 Version: v0.1.198
+- BLB
+
+2026-12-29 Version: v0.1.197
+- 新增CCE集群及组件管理接口
+
+2026-12-29 Version: v0.1.196
+- APM导出与实验查询接口新增字段
+
+2026-12-28 Version: v0.1.195
+- 新增集群巡检项接口及配置调整
+
+2026-12-28 Version: v0.1.194
+- 新增实验评估及数据标注管理接口
+
+2026-12-28 Version: v0.1.193
+- RDS SDK版本更新
+
+2026-12-28 Version: v0.1.192
+- VPC
+
+2026-12-28 Version: v0.1.191
+- AIHC SDK版本更新
+
+2026-12-28 Version: v0.1.190
+- remoteRead远程读URL字段迁移至query
+
+2026-12-28 Version: v0.1.189
+- BCM SDK版本更新
+
+2026-12-25 Version: v0.1.188
+- AIHC
+
+2026-12-25 Version: v0.1.187
+- AIHC
+
+2026-12-25 Version: v0.1.186
+- KMS SDK版本更新
+
+2026-12-25 Version: v0.1.185
+- KMS删除action字段并调整密钥导入字段
+
+2026-12-25 Version: v0.1.184
+- BLB SDK版本更新
+
+2026-12-25 Version: v0.1.183
+- CFW SDK版本更新
+
+2026-12-25 Version: v0.1.182
+- CFW
+
+2026-12-25 Version: v0.1.181
+- KMS SDK版本更新
+
+2026-12-24 Version: v0.1.180
+- EIP
+
+2026-12-24 Version: v0.1.179
+- 修正HTTPS监听器Cookie字段类型
+
+2026-12-24 Version: v0.1.178
+- 新增推理服务全生命周期管理接口
+
+2026-12-24 Version: v0.1.177
+- 完善CFC函数与触发器接口字段
+
+2026-12-24 Version: v0.1.176
+- 完善KMS密钥与凭据管理接口
+
+2026-12-24 Version: v0.1.175
+- 调整指标与资源目录locale参数位置
+
+2026-12-24 Version: v0.1.174
+- EIP
+
+2026-12-24 Version: v0.1.173
+- BLB
+
+2026-12-24 Version: v0.1.172
+- VPC
+
+2026-12-24 Version: v0.1.171
+- BCM
+
+2026-12-24 Version: v0.1.170
+- 新增WAF规则及域名列表查询接口
+
+2026-12-23 Version: v0.1.169
+- 补充RABBITMQ接口字段定义
+
 2026-12-23 Version: v0.1.168
 - 新增KMS密钥与凭据管理接口
 

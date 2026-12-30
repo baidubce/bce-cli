@@ -1,6 +1,7 @@
 package openapi
 
 import (
+	"fmt"
 	"sort"
 	"strconv"
 
@@ -50,7 +51,7 @@ func autoPaginate(
 	// inferred from the first response (first array field, alphabetically).
 	resolvedResultKey := pg.ResultKey
 
-	var allItems []interface{}
+	allItems := make([]interface{}, 0)
 	var resumeToken string
 	var lastResult map[string]interface{}
 
@@ -84,13 +85,17 @@ func autoPaginate(
 		if err != nil {
 			return nil, err
 		}
-		result, err := inv.Call()
+		response, err := inv.Call()
 		if err != nil {
 			return nil, err
 		}
-		if result == nil {
+		if response == nil {
 			// dry-run: caller prints nothing
 			return nil, nil
+		}
+		result, ok := response.(map[string]interface{})
+		if !ok {
+			return nil, fmt.Errorf("--pager requires a JSON object response")
 		}
 		lastResult = result
 

@@ -3,6 +3,7 @@ package openapi
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"sort"
 	"strconv"
@@ -170,8 +171,11 @@ func supportedRegions(endpoints map[string]string) string {
 	return strings.Join(regions, ", ")
 }
 
-// Call executes the API request and returns the parsed JSON response.
-func (inv *Invoker) Call() (map[string]interface{}, error) {
+// rawResponse distinguishes non-JSON bodies from decoded JSON strings.
+type rawResponse []byte
+
+// Call returns decoded JSON or the original bytes for a non-JSON response.
+func (inv *Invoker) Call() (any, error) {
 	// Apply parameter defaults for values not provided by the user.
 	params := make(map[string]string, len(inv.params))
 	for k, v := range inv.params {
@@ -333,21 +337,25 @@ func (inv *Invoker) Call() (map[string]interface{}, error) {
 		return nil, nil
 	}
 
-	var result map[string]interface{}
-	if err := resp.ParseJsonBody(&result); err != nil {
-		s := err.Error()
-		if strings.Contains(s, "EOF") || strings.Contains(s, "unexpected end of JSON input") {
-			return nil, nil
-		}
-		return nil, fmt.Errorf("parse response: %w", err)
+	body, err := io.ReadAll(resp.Body())
+	if err != nil {
+		return nil, fmt.Errorf("read response: %w", err)
 	}
-
-	if inv.overrides.Debug && result != nil {
-		raw, _ := json.MarshalIndent(result, "", "  ")
-		fmt.Fprintf(os.Stderr, "[DEBUG] < Body:\n%s\n", raw)
+	if inv.overrides.Debug {
+		fmt.Fprintf(os.Stderr, "[DEBUG] < Body:\n%s\n", body)
 	}
+	return decodeResponse(body), nil
+}
 
-	return result, nil
+func decodeResponse(body []byte) any {
+	if len(body) == 0 {
+		return nil
+	}
+	var result any
+	if err := json.Unmarshal(body, &result); err != nil {
+		return rawResponse(body)
+	}
+	return result
 }
 
 // buildURI replaces URL-position parameter placeholders in the URI template.
