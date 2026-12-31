@@ -391,7 +391,7 @@ func parseArgs(args []string, schemaParams []meta.Parameter) (apiParams map[stri
 				kvTokens = append(kvTokens, args[i])
 				i++
 			}
-			obj := kvTokensToJSON(kvTokens)
+			obj := kvTokensToJSON(kvTokens, findParam(schemaParams, name))
 			if paramType == "list" {
 				listAccum[name] = append(listAccum[name], obj)
 			} else {
@@ -467,7 +467,9 @@ func checkShadowedParams(schemaParams []meta.Parameter, apiParams, globals map[s
 
 // kvTokensToJSON converts ["k1=v1", "a.b=v2"] → {"k1":"v1","a":{"b":"v2"}}.
 // Dot-separated keys are expanded into nested objects, enabling multi-level KV input.
-func kvTokensToJSON(tokens []string) string {
+// Leaf values are coerced to their schema-declared type (Double/Float → number,
+// Boolean → bool, Integer → int), matching top-level parameter serialization.
+func kvTokensToJSON(tokens []string, param *meta.Parameter) string {
 	root := make(map[string]interface{})
 	for _, t := range tokens {
 		idx := strings.IndexByte(t, '=')
@@ -476,14 +478,54 @@ func kvTokensToJSON(tokens []string) string {
 		}
 		key := t[:idx]
 		val := t[idx+1:]
-		setNestedKey(root, strings.Split(key, "."), val)
+		leaf := findLeafParam(param, strings.Split(key, "."))
+		setNestedKey(root, strings.Split(key, "."), coerceKVLeaf(leaf, val))
 	}
 	b, _ := json.Marshal(root)
 	return string(b)
 }
 
+// findLeafParam resolves the schema parameter for a dotted key path inside a
+// structured (Object/List) parameter. Returns nil when no schema match exists.
+func findLeafParam(param *meta.Parameter, keys []string) *meta.Parameter {
+	cur := param
+	for _, k := range keys {
+		if cur == nil {
+			return nil
+		}
+		next := (*meta.Parameter)(nil)
+		for i := range cur.SubParameters {
+			if cur.SubParameters[i].Name == k {
+				next = &cur.SubParameters[i]
+				break
+			}
+		}
+		cur = next
+	}
+	return cur
+}
+
+// coerceKVLeaf applies coerceValue to leaves resolved from the schema.
+// Leaves without a schema match keep their raw string value.
+func coerceKVLeaf(param *meta.Parameter, val string) interface{} {
+	if param == nil {
+		return val
+	}
+	return coerceValue(*param, val)
+}
+
+// findParam returns the schema parameter with the given name, or nil.
+func findParam(params []meta.Parameter, name string) *meta.Parameter {
+	for i := range params {
+		if params[i].Name == name {
+			return &params[i]
+		}
+	}
+	return nil
+}
+
 // setNestedKey walks/creates intermediate maps for each key segment and sets the leaf value.
-func setNestedKey(m map[string]interface{}, keys []string, val string) {
+func setNestedKey(m map[string]interface{}, keys []string, val interface{}) {
 	if len(keys) == 1 {
 		m[keys[0]] = val
 		return
